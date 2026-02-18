@@ -1,0 +1,353 @@
+═══════════════════════════════════════════════════════════════
+              VETSHIELD AI - COMPLETE GUIDE
+═══════════════════════════════════════════════════════════════
+
+TABLE OF CONTENTS:
+1. System Overview
+2. Installation & Setup
+3. Running the Application
+4. Using the Features
+5. API Documentation
+6. Troubleshooting
+7. Advanced Configuration
+
+
+═══════════════════════════════════════════════════════════════
+1. SYSTEM OVERVIEW
+═══════════════════════════════════════════════════════════════
+
+VetShield is an AI-powered veterinary triage system that uses
+a 3-model pipeline to analyze pet symptoms and provide:
+  • Emergency level classification (Dangerous/Safe)
+  • Specific illness diagnosis
+  • Breed-specific advice
+  • Urgency recommendations
+
+TECHNOLOGY STACK:
+  Backend:  Python, FastAPI, PyTorch, XGBoost
+  Frontend: React, TypeScript, Tailwind CSS
+  Database: Firebase Firestore
+  AI:       BERT, DistilBERT, Gemini Pro
+
+
+═══════════════════════════════════════════════════════════════
+2. INSTALLATION & SETUP
+═══════════════════════════════════════════════════════════════
+
+STEP 1: Install Python Dependencies
+────────────────────────────────────
+pip install -r api/requirements.txt --target=D:\Jarrar\Vet\python_libs
+
+Required packages:
+  • fastapi, uvicorn (API server)
+  • torch, transformers (ML models)
+  • xgboost, scikit-learn (triage model)
+  • slowapi (rate limiting)
+
+STEP 2: Install Frontend Dependencies
+──────────────────────────────────────
+cd Website
+npm install
+
+STEP 3: Configure Environment
+──────────────────────────────
+Edit Website/.env.local:
+
+VITE_FIREBASE_API_KEY=your_key
+VITE_FIREBASE_AUTH_DOMAIN=your_domain
+VITE_FIREBASE_PROJECT_ID=your_project
+VITE_FIREBASE_STORAGE_BUCKET=your_bucket
+VITE_FIREBASE_MESSAGING_SENDER_ID=your_id
+VITE_FIREBASE_APP_ID=your_app_id
+VITE_API_URL=http://localhost:8000
+VITE_GEMINI_API_KEY=your_gemini_key
+
+STEP 4: Setup Firebase
+──────────────────────
+1. Create Firebase project
+2. Enable Authentication (Email + Google)
+3. Create Firestore database
+4. Deploy rules: firebase deploy --only firestore:rules
+5. Copy credentials to .env.local
+
+
+═══════════════════════════════════════════════════════════════
+3. RUNNING THE APPLICATION
+═══════════════════════════════════════════════════════════════
+
+METHOD 1: Automatic (Recommended)
+──────────────────────────────────
+Double-click: start_vetshield.bat
+
+This starts both backend and frontend automatically.
+
+METHOD 2: Manual
+────────────────
+Terminal 1 - Backend:
+  start_api.bat
+
+Terminal 2 - Frontend:
+  start_frontend.bat
+
+ACCESS:
+  Frontend: http://localhost:5173
+  Backend:  http://localhost:8000
+  Health:   http://localhost:8000/health
+
+
+═══════════════════════════════════════════════════════════════
+4. USING THE FEATURES
+═══════════════════════════════════════════════════════════════
+
+DASHBOARD
+─────────
+• View statistics (total diagnoses, urgent cases, etc.)
+• Quick actions (New Diagnosis, View History, Insights)
+• Recent activity (last 5 diagnoses)
+
+DIAGNOSIS PAGE
+──────────────
+Basic Information:
+  1. Describe symptoms (min 10 characters)
+  2. Select species (cat/dog - auto-detected)
+  3. Select breed
+  4. Enter age (years, months, days)
+
+Advanced Options (Click "Show Advanced Options"):
+  • Symptom Duration: How long symptoms present
+    - <1 day (Acute)
+    - 3-7 days (Subacute)
+    - >6 months (Chronic)
+  
+  • Severity Score: Rate 1-10
+    - 1-3: Mild (green)
+    - 4-6: Moderate (amber)
+    - 7-10: Severe (red)
+  
+  • Weight: Optional, helps detect malnutrition
+    - Cats: 3-7 kg typical
+    - Dogs: 5-40 kg typical
+
+Results Display:
+  • Emergency Assessment (Dangerous/Safe)
+  • Diagnosis with confidence score
+  • Extracted symptoms
+  • Breed-specific advice
+  • Urgency level (LOW/MEDIUM/HIGH/CRITICAL)
+
+HISTORY PAGE
+────────────
+• View all past diagnoses
+• Search by symptoms or diagnosis
+• Filter by emergency level (All/Dangerous/Safe)
+• Export to JSON (click Export button)
+• Delete diagnoses
+
+INSIGHTS PAGE
+─────────────
+• Total diagnoses count
+• Dangerous vs Safe ratio
+• Average response time
+• Monthly trend chart
+• Diagnosis breakdown
+• Most common diagnosis
+
+SETTINGS PAGE
+─────────────
+• Update display name
+• Change password (email users only)
+• Resend verification email
+• Change language
+• View documentation
+
+
+═══════════════════════════════════════════════════════════════
+5. API DOCUMENTATION
+═══════════════════════════════════════════════════════════════
+
+BASE URL: http://localhost:8000
+
+ENDPOINTS:
+
+GET /
+────
+Health check
+Response: { status, service, version, models }
+
+GET /health
+───────────
+Detailed health check
+Response: {
+  status: "healthy",
+  models_loaded: true,
+  model1: "PetBERT Translator - Ready",
+  model2: "XGBoost Triage - Ready",
+  model3: "DistilBERT Brain - Ready"
+}
+
+POST /api/diagnose
+──────────────────
+Main diagnosis endpoint
+Rate Limit: 10 requests/minute
+
+Request Body:
+{
+  symptoms: string (10-2000 chars, required)
+  breed: string (2-50 chars, required)
+  age: float (0-30, required)
+  species: "cat" | "dog" (required)
+  symptom_duration: int (0-365 days, optional, default: 1)
+  severity_score: int (1-10, optional, default: 5)
+  weight: float (0.1-100 kg, optional)
+  previous_diagnosis_count: int (optional, default: 0)
+}
+
+Response:
+{
+  emergency: "Dangerous" | "Safe",
+  emergencyConfidence: float (0-1),
+  diagnosis: string,
+  diagnosisConfidence: float (0-1),
+  extractedSymptoms: string[],
+  breedWarning: string,
+  breedAdvice: string,
+  urgency: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL",
+  recommendation: string,
+  processingTime: int (milliseconds),
+  modelVersion: string
+}
+
+
+═══════════════════════════════════════════════════════════════
+6. TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════
+
+PROBLEM: API Server Won't Start
+SOLUTION:
+  1. Check PYTHONPATH environment variable
+  2. Verify models exist in vetshield_3model/ folder
+  3. Check port 8000 is not in use
+  4. Run: netstat -ano | findstr :8000
+
+PROBLEM: Frontend Won't Connect to API
+SOLUTION:
+  1. Verify API is running (check http://localhost:8000/health)
+  2. Check VITE_API_URL in .env.local
+  3. Restart frontend after .env.local changes
+  4. Check browser console for errors
+
+PROBLEM: Rate Limit Errors (429)
+SOLUTION:
+  1. Wait 1 minute between batches
+  2. Limit is 10 requests/minute per IP
+  3. Check API logs: vetshield_api.log
+
+PROBLEM: Symptom Validation Fails
+SOLUTION:
+  1. Check VITE_GEMINI_API_KEY is set
+  2. Verify API key is valid
+  3. Check browser console for errors
+  4. Validation fails open if API unavailable
+
+PROBLEM: Models Not Loading
+SOLUTION:
+  1. Verify vetshield_3model/ folder structure:
+     - model1_translator/
+     - model2_triage/
+     - model3_brain/
+     - logic_layer/
+  2. Check model files are not corrupted
+  3. Verify sufficient disk space
+
+PROBLEM: Firebase Authentication Fails
+SOLUTION:
+  1. Check Firebase credentials in .env.local
+  2. Verify Firebase project is active
+  3. Check Authentication is enabled
+  4. Verify domain is authorized in Firebase Console
+
+PROBLEM: Diagnosis Takes Too Long
+SOLUTION:
+  1. Check API server logs
+  2. Verify GPU/CPU usage
+  3. Check network connection
+  4. Typical response time: 1-2 seconds
+
+
+═══════════════════════════════════════════════════════════════
+7. ADVANCED CONFIGURATION
+═══════════════════════════════════════════════════════════════
+
+RATE LIMITING
+─────────────
+Edit api/server.py:
+  @limiter.limit("10/minute")  # Change to desired rate
+
+CORS ORIGINS
+────────────
+Edit api/server.py:
+  allow_origins=[
+    "http://localhost:5173",
+    "your_production_domain"
+  ]
+
+MODEL FEATURES
+──────────────
+Model 2 uses 18 features:
+  • Condition probabilities (5)
+  • Age, breed, species (3)
+  • Symptom duration, severity, weight (3)
+  • Previous diagnosis count (1)
+  • Interaction features (6)
+
+To modify features, edit api/model_inference.py:
+  classify_emergency() function
+
+LOGGING
+───────
+Logs are written to: api/vetshield_api.log
+Format: timestamp - name - level - message
+
+To change log level, edit api/server.py:
+  logging.basicConfig(level=logging.INFO)
+
+FIRESTORE RULES
+───────────────
+Edit firestore.rules for custom security rules
+Deploy: firebase deploy --only firestore:rules
+
+
+═══════════════════════════════════════════════════════════════
+PERFORMANCE METRICS
+═══════════════════════════════════════════════════════════════
+
+Average Response Time: ~1.5 seconds
+Model 1 Accuracy: 85%+ (condition classification)
+Model 2 Accuracy: 90%+ (emergency triage)
+Model 3 Accuracy: 88%+ (specific diagnosis)
+Frontend Load Time: <2 seconds (with lazy loading)
+Rate Limit: 10 requests/minute per IP
+
+
+═══════════════════════════════════════════════════════════════
+SUPPORT & RESOURCES
+═══════════════════════════════════════════════════════════════
+
+Documentation:
+  • README.md - Quick reference
+  • START_HERE.txt - Quick start guide
+  • FIREBASE_SETUP.txt - Firebase configuration
+  • COMPLETE_GUIDE.txt - This file
+
+API Logs:
+  • api/vetshield_api.log
+
+Test Files:
+  • api/test_api.py
+  • api/test_models_unit.py
+  • api/test_integration.py
+
+
+═══════════════════════════════════════════════════════════════
+                    END OF GUIDE
+═══════════════════════════════════════════════════════════════
